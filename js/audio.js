@@ -53,7 +53,7 @@ const Sound = {
       boom: () => { N(.4, 180, .6, 0, null, 'lowpass'); T(120, 30, .4, 'sine', .4); }, ice: () => [1800, 2300, 2700].forEach((f, i) => T(f, f * .7, .12, 'triangle', .08, i * .03)),
       zap: () => { N(.12, 4000, .16); T(1600, 200, .12, 'sawtooth', .07); }, dash: () => N(.14, 1100, .2), potion: () => [330, 440, 550].forEach((f, i) => T(f, f * 1.3, .1, 'sine', .2, i * .07)),
       level: () => [392, 523, 659, 784, 1046].forEach((f, i) => T(f, f, .3, 'square', .08, i * .09)), beacon: () => [262, 330, 392, 523, 659, 784].forEach((f, i) => T(f, f, .7, 'triangle', .16, i * .12)),
-      ui: () => T(640, 760, .05, 'square', .06), no: () => T(180, 140, .12, 'square', .09), warn: () => T(880, 700, .12, 'square', .08), lamp: () => [440, 660, 880].forEach((f, i) => T(f, f, .25, 'triangle', .12, i * .08)), roar: () => { T(140, 50, .7, 'sawtooth', .22); N(.6, 240, .3); },
+      heal: () => [440, 554, 659].forEach((f, i) => T(f, f, .2, 'sine', .16, i * .07)), ui: () => T(640, 760, .05, 'square', .06), no: () => T(180, 140, .12, 'square', .09), warn: () => T(880, 700, .12, 'square', .08), lamp: () => [440, 660, 880].forEach((f, i) => T(f, f, .25, 'triangle', .12, i * .08)), roar: () => { T(140, 50, .7, 'sawtooth', .22); N(.6, 240, .3); },
     })[n]?.();
   },
   // tune = {root, scale, bpm, seed, drive}

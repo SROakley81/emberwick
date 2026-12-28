@@ -127,7 +127,7 @@ function genTown(r, reg) {
   if (!storyGone(REGIONS.indexOf(reg))) L.add('teller', 21, g);
   L.add('building', 46, g, { kind: 'chapel' }); L.add('npc', 50, g, { role: 'priest' }); L.add('building', 60, g, { kind: 'inn' }); L.add('npc', 63, g, { role: 'inn' }); L.add('building', 74, g, { kind: 'house' }); L.add('gate', 87, g, { side: 'r' });
   for (const x of [21, 41, 54, 68, 81]) L.add('lampdeco', x, g); for (const x of [9, 34, 57, 79, 84]) L.add('prop', x, g, { id: r.pick(reg.props.filter(k => k !== 'lily')), back: 1 });
-  [22, 38, 69].forEach((x, i) => L.add('npc', x, g, { role: 'folk', i })); return L;
+  const tr = REGIONS.indexOf(reg); [22, 38, 69].slice(0, fortune(tr) < -1 ? 1 : 3).forEach((x, i) => L.add('npc', x, g, { role: 'folk', i })); dressTown(L, tr); return L;
 }
 
 /* ---- terrain drawing ---- */

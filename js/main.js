@@ -26,11 +26,11 @@ $('#act').addEventListener('click', () => UI.act()); $('#pause').addEventListene
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (playing() && !ST.dead && !ST.done) UI.pause(); Save.now(); Save.push(); } }); addEventListener('resize', () => { fit(); if (UI.scr === 'map') UI.map(); });
 
 // title screen: the whole party on the road
-let road = null; const PARTY = [['knight', 'm', '#5a2f22'], ['priest', 'f', '#e8c05a'], ['ranger', 'f', '#a8562e'], ['mage', 'm', '#2a2030'], ['rogue', 'f', '#2a2030'], ['grave', 'm', '#d8d4dc']];
+let road = null; const PARTY = [['knight', 'm', '#5a2f22'], ['priest', 'f', '#e8c05a'], ['ranger', 'f', '#a8562e'], ['mage', 'm', '#2a2030'], ['rogue', 'f', '#2a2030'], ['grave', 'm', '#d8d4dc'], ['witch', 'f', '#c86a2e'], ['monk', 'm', '#2a2030'], ['druid', 'f', '#8a5a34'], ['lancer', 'f', '#e8c05a'], ['bard', 'm', '#a8562e'], ['tinker', 'm', '#5a2f22']];
 function attract(t) {
   const reg = REGIONS[0], { W, H } = G, x = t * 46, gy = H - Math.round(H * .3); drawBackdrop(reg, x, 0, W, H, t); if (!road) { road = new Level(64, 14); road.reg = reg; road.openSides = 0; road.fill(0, 1, 64, 13, SOLID); }
   const o = Math.floor(x) % 1024; for (let i = 0; i < 6; i++) { const px = i * 256 - o; if (px < W && px > -256) g.drawImage(road.chunks[i % 4] || (road.chunks[i % 4] = drawChunk(road, i % 4)), px, gy - TS); } for (let i = 0; i < 7; i++) { const px = ((i * 131 - x) % 917 + 917) % 917 - 60; g.drawImage(Art.prop(reg.props[i % 4], reg), Math.round(px), gy - 71); if (i % 3 === 0) { g.drawImage(Art.thing('lamp', 1), Math.round(px) + 62, gy - 43); add(() => glowAt('#ffb84a', px + 74, gy - 32, 36, .6)); } }
-  const sp = Math.min(40, W / 7.4); PARTY.forEach(([cls, sex, hair], i) => drawHero(g, W / 2 + (2.5 - i) * sp, gy, { cls, sex, hair, skin: SKIN[i % 4], soul: 0 }, 'run', Math.floor(t * 11 + i * 1.7) % 6, 1)); const wx = W / 2 + 3.6 * sp, wy = gy - 26 + Math.sin(t * 3) * 4; g.drawImage(Art.wick(Math.floor(t * 8) % 2, 0), Math.round(wx - 6), Math.round(wy - 7)); add(() => glowAt('#ff9a3a', wx, wy, 34, .7)); drawWeather(reg, x, 0, W, H, t);
+  const sp = Math.min(40, W / 7.4); [...PARTY, ...PARTY].slice(Math.floor(t / 24) % 2 * 6).slice(0, 6).forEach(([cls, sex, hair], i) => drawHero(g, W / 2 + (2.5 - i) * sp, gy, { cls, sex, hair, skin: SKIN[i % 4], soul: 0 }, 'run', Math.floor(t * 11 + i * 1.7) % 6, 1)); const wx = W / 2 + 3.6 * sp, wy = gy - 26 + Math.sin(t * 3) * 4; g.drawImage(Art.wick(Math.floor(t * 8) % 2, 0), Math.round(wx - 6), Math.round(wy - 7)); add(() => glowAt('#ff9a3a', wx, wy, 34, .7)); drawWeather(reg, x, 0, W, H, t);
 }
 function tick(now) {
   requestAnimationFrame(tick); const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;

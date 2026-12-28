@@ -27,14 +27,14 @@ Object.assign(UI, {
   },
   face: s => s.art ? `<canvas class="pt" data-foe='${esc(JSON.stringify(s.art))}'></canvas>` : `<canvas class="pt" data-hero='${esc(JSON.stringify({ cls: 'folk', ...s.look }))}'></canvas>`,
   tell(v) {
-    const r = ST.st.region, s = STORIES[r], q = S.quests[r]; if (q.end) return; q.end = v; const n = applyFx({ item: 3, ...s[v][2] }, Math.max(ST.ml, topLevel())); this.worn(); Sound.play(v === 'good' ? 'beacon' : 'roar'); fx(v === 'good' ? 'pillar' : 'erupt', P.x, P.y, .8, { c: v === 'good' ? '#ffe9a0' : '#a040ff', dmg: 0 }); if (storyGone(r)) G.ents = G.ents.filter(e => e.k !== 'teller');
-    this.close(); this.dialog(`<div class="who">${this.face(s)}<h2>${s.title}</h2></div><p>${s[v][1]}</p><p><b>${n.map(esc).join('<br>')}</b></p><p class="dim">${v === 'good' ? 'Word gets around. Shops in ' + TOWNS[r][0] + ' will charge you less.' : 'Word gets around. Shops in ' + TOWNS[r][0] + ' will charge you more.'}</p><button class="btn" data-act="resume">Walk on</button>`);
+    const r = ST.st.region, s = STORIES[r], q = S.quests[r]; if (q.end) return; q.end = v; const say = opinion(v); const n = applyFx({ item: 3, ...s[v][2] }, Math.max(ST.ml, topLevel())); this.worn(); Sound.play(v === 'good' ? 'beacon' : 'roar'); fx(v === 'good' ? 'pillar' : 'erupt', P.x, P.y, .8, { c: v === 'good' ? '#ffe9a0' : '#a040ff', dmg: 0 }); if (storyGone(r)) G.ents = G.ents.filter(e => e.k !== 'teller');
+    this.close(); this.dialog(`<div class="who">${this.face(s)}<h2>${s.title}</h2></div><p>${s[v][1]}</p><p><b>${n.map(esc).join('<br>')}</b></p>${say}<p class="dim">${v === 'good' ? 'Word gets around. Shops in ' + TOWNS[r][0] + ' will charge you less.' : 'Word gets around. Shops in ' + TOWNS[r][0] + ' will charge you more.'}</p><button class="btn" data-act="resume">Walk on</button>`);
   },
   tales() { const k = Object.keys(S.quests); return `<h2>Stories</h2>${k.length ? k.map(r => { const s = STORIES[r], q = S.quests[r]; return `<div class="card">${this.face(s).replace('class="pt"', '')}<div><b>${s.title}</b> <small>${TOWNS[r][0]}</small><br><small>${storyLine(r)}</small></div></div>`; }).join('') : '<p class="dim">Somebody in every town has a problem. Look for the yellow mark over their head.</p>'}`; },
 
   /* ---- things to press outside the shops ---- */
   actMore(e, r) {
-    const k = e.k;
+    const k = e.k; if (this.actDeep(e)) return 1;
     if (k === 'rift') { G.paused = false; enterVault(e); return 1; } if (k === 'exit') { leaveVault(); return 1; }
     if (k === 'relic') { const s = STORIES[r], q = S.quests[r]; e.used = 1; q.st = 1; Save.now(); Sound.play('rare'); G.paused = true; this.dialog(`<h2>You found ${s.find}</h2><p>${s.got}</p><p class="dim">${s.n} is waiting in ${TOWNS[r][0]}.</p><button class="btn" data-act="resume">Take it</button>`); return 1; }
     if (k === 'teller') { this.teller(); return 1; }

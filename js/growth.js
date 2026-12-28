@@ -96,7 +96,7 @@ function stepMini(f, dt) {
 }
 function miniDown(f) {
   shake(9); G.slow = .5; fx('sunring', f.x, f.y, .9, { r: 140, c: '#ffb04a' }); Sound.play('rare'); drop('item', f.x, f.y - 14, { it: setPiece(ST.ml + 1) }); drop('item', f.x + 12, f.y - 14, { it: makeItem(null, ST.ml + 1, rollRarity(G.T.luck + 120, 2)) }); drop('potion', f.x, f.y - 10); for (let i = 0; i < 12; i++) drop('coin', f.x, f.y - 12, { v: purse(ST.ml) * .2 });
-  const k = 'm' + f.mr; if (!S.trophies[k]) UI.toast('New trophy for your wall: ' + f.mini.n + '.'); S.trophies[k] = (S.trophies[k] || 0) + 1; if (G.outer) { const x = clamp(f.x, 60, G.L.w * TS - 60); G.ents.push({ k: 'chest', x, y: groundAt(x, f.y - 20), good: 1, vault: 1, seed: 0 }); }
+  if (f.rival) return; const k = 'm' + f.mr; if (!S.trophies[k]) UI.toast('New trophy for your wall: ' + f.mini.n + '.'); S.trophies[k] = (S.trophies[k] || 0) + 1; if (G.outer) { const x = clamp(f.x, 60, G.L.w * TS - 60); G.ents.push({ k: 'chest', x, y: groundAt(x, f.y - 20), good: 1, vault: 1, seed: 0 }); }
 }
 
 /* ---- secrets: a shimmering crack on every road, leading somewhere else for a while ---- */
@@ -158,13 +158,13 @@ const homeOpen = () => S.tier > 0 || litCount() > 0;
 function genHome(r, reg) {
   const W = 66, H = 30, g = 24, L = new Level(W, H); L.pit = false; L.fill(0, g, W, 6, SOLID); L.fill(0, 0, 1, H, SOLID); L.fill(W - 1, 0, 1, H, SOLID); L.start = [18, g]; L.add('gate', 3, g, { side: 'l' }); L.add('house', 34, g, { back: 1 });
   L.add('plot', 9, g); L.add('hpond', 14, g); for (const [k, x] of [['bed', 23], ['robe', 27], ['hearth', 32], ['plans', 36.5], ['wall', 43]]) L.add(k, x, g); L.add('statue2', 56, g); L.add('scope', 61, g); for (const x of [6, 17, 52, 58, 63]) L.add('prop', x, g, { id: x % 2 ? 'flower' : 'fern', back: 1 }); L.add('prop', 53, g, { id: 'tree', back: 1 }); L.add('lampdeco', 19, g); L.add('lampdeco', 50, g);
-  S.pets.filter(k => k !== S.pet).forEach((k, i) => L.add('homepet', 21 + i * 4, g, { pet: k })); return L;
+  S.pets.filter(k => k !== S.pet).forEach((k, i) => L.add('homepet', 21 + i * 4, g, { pet: k })); Object.keys(S.comps).filter(k => k !== S.comp && !S.comps[k].away).forEach((k, i) => L.add('homemate', [30, 40, 47, 25, 49, 35, 45, 20][i], g, { id: k, seed: i })); return L;
 }
 function stepHomePet(e, dt) { if ((e.w = (e.w ?? R.f(0, 2)) - dt) <= 0) { e.w = R.f(1, 3.5); e.dir = R.pick([-1, 0, 0, 1]); if (e.dir) e.face = e.dir; } e.x = clamp(e.x + (e.dir || 0) * 26 * dt, 80, 60 * TS); }
 
 /* ---- old saves ---- */
 function upgrade(s) { // heroes made before paths, sets and stories get the new fields, and credit for what they already did
-  if ((s.v || 1) >= 2) return false;
+  if ((s.v || 1) >= 2) return upgrade3(s);
   s.path ??= null; s.petx ??= {}; s.setlog ??= {}; s.quests ??= {}; s.secrets ??= {}; s.trophies ??= {}; s.home ??= {}; s.petted ??= {}; s.outfit ??= null; s.rest ??= 0; s.grow ??= 1;
-  for (const id of s.pets || []) s.petx[id] = Math.min(id === s.pet ? 180 : 70, Math.round((s.kills || 0) * (id === s.pet ? .5 : .2))); for (let r = 0; r < 8; r++) if (s.done?.[r * 4 + 3] || Object.keys(s.verdict || {}).some(k => k.startsWith(r + ':'))) s.trophies['b' + r] = 1; s.v = 2; return true;
+  for (const id of s.pets || []) s.petx[id] = Math.min(id === s.pet ? 180 : 70, Math.round((s.kills || 0) * (id === s.pet ? .5 : .2))); for (let r = 0; r < 8; r++) if (s.done?.[r * 4 + 3] || Object.keys(s.verdict || {}).some(k => k.startsWith(r + ':'))) s.trophies['b' + r] = 1; s.v = 2; upgrade3(s); return true;
 }

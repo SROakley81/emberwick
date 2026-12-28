@@ -12,10 +12,10 @@ const Art = {
       p.ox = 4; p.oy = 8; let a = 0, b = 0, la = 0, lb = 0;
       if (run) { a = Math.sin(ph) * 5; b = -a; la = Math.max(0, Math.cos(ph)) * 3; lb = Math.max(0, -Math.cos(ph)) * 3; }
       if (pose === 'jump') { a = 3; b = -2; la = 3; lb = 1; } if (pose === 'fall') { a = 3; b = -3; la = 1; lb = 2; } if (pose === 'dash') { a = -5; b = -7; la = 1; lb = 2; }
-      const lean = pose === 'dash' ? 3 : run ? 1 : 0, robe = L.cls === 'mage' || L.cls === 'priest' || L.cls === 'grave', y = bob, cx = 15 + lean;
+      const lean = pose === 'dash' ? 3 : run ? 1 : 0, robe = L.cls === 'mage' || L.cls === 'priest' || L.cls === 'grave' || L.cls === 'druid' || L.cls === 'witch', y = bob, cx = 15 + lean;
       // back hair and cape
       const sw = run ? Math.round(Math.sin(ph) * 1.4) : 0, back = run || pose === 'dash' ? 4 : 0;
-      if (L.set) OUTFIT_BACK[L.set](p, cx, y, back, sw); else if (L.cls === 'knight' || L.cls === 'ranger' || L.cls === 'rogue') p.poly([[cx - 3, 16 + y], [cx + 1, 16 + y], [cx - 4 - back, 28 + y + sw], [cx - 8 - back, 26 + y - sw]], L.cls === 'ranger' ? mix(C[0], '#10302a', .4) : trim);
+      if (L.set) OUTFIT_BACK[L.set](p, cx, y, back, sw); else if (L.cls === 'knight' || L.cls === 'ranger' || L.cls === 'rogue') p.poly([[cx - 3, 16 + y], [cx + 1, 16 + y], [cx - 4 - back, 28 + y + sw], [cx - 8 - back, 26 + y - sw]], L.cls === 'ranger' ? mix(C[0], '#10302a', .4) : trim); else CLASS_BACK[L.cls]?.(p, cx, y, back, sw, main, trim);
       if (fem) p.poly([[cx - 6, 6 + y], [cx - 1, 6 + y], [cx - 3, 18 + y], [cx - 6 - back / 2, 20 + y + sw], [cx - 8 - back / 2, 17 + y]], hair);
       // legs
       const leg = (dx, lift, s) => { p.line(cx - lean + s, 23 + y, cx - lean + s + dx * .5, 26 + y - lift * .4, mix(main, '#2a1a3a', .45), 3); p.rect(Math.round(cx - lean + s + dx - 1), Math.round(27 - lift), 4, 4, boot); };
@@ -42,6 +42,7 @@ const Art = {
       if (L.cls === 'rogue') { const m = H || C[0]; p.poly([[cx - 6, 13 + y], [cx - 6, 4 + y], [cx, 2 + y], [cx + 6, 4 + y], [cx + 2, 6 + y], [cx - 2, 8 + y], [cx - 3, 13 + y]], m); p.rect(cx - 1, 12 + y, 8, 2, trim); }
       if (L.cls === 'grave') { const m = H || C[0]; p.poly([[cx - 7, 14 + y], [cx - 6, 4 + y], [cx, 1 + y], [cx + 6, 4 + y], [cx + 6, 6 + y], [cx, 6 + y], [cx - 3, 9 + y], [cx - 3, 14 + y]], m); p.px('#7ff0b0', cx + 2, 4 + y, cx + 3, 3 + y, cx + 4, 4 + y); }
       if (L.cls === 'priest') { const m = H || C[0]; if (fem) { p.poly([[cx - 6, 16 + y], [cx - 6, 4 + y], [cx, 2 + y], [cx + 5, 5 + y], [cx - 1, 6 + y], [cx - 3, 9 + y], [cx - 3, 17 + y]], m); p.rect(cx - 3, 4 + y, 8, 1, trim, 1); } else { p.poly([[cx - 4, 5 + y], [cx - 3, 0 + y], [cx + 1, -2 + y], [cx + 5, 0 + y], [cx + 6, 5 + y]], m); p.rect(cx, 0 + y, 2, 5, trim, 1); p.rect(cx - 4, 4 + y, 11, 1, trim, 1); } }
+      CLASS_HAT[L.cls]?.(p, cx, y, H, C, trim, fem, back, sw, hair, main);
       if (L.soul <= -25) { p.line(cx - 3, 3 + y, cx - 5, 0 + y, '#c22e3a', 2); p.line(cx + 5, 3 + y, cx + 8, 0 + y, '#c22e3a', 2); p.px('#ff4a4a', cx + 2, 10 + y, cx + 5, 10 + y); }
       if (L.set) OUTFIT_FRONT[L.set](p, cx, y);
       return p.done();
@@ -57,6 +58,7 @@ const Art = {
       if (type === 'Staff') { p.rect(1, 7, 23, 2, wood); p.ell(26, 8, 3.4 + tier * .3, 3.4 + tier * .3, m); p.px('#ffffff', 25, 6); if (tier > 1) { p.line(22, 4, 26, 2, '#e0b04a'); p.line(22, 12, 26, 14, '#e0b04a'); } }
       if (type === 'Scythe') { p.rect(0, 7, 27, 2, wood); p.poly([[24, 6], [28, 6], [27 + tier * .5, 12], [22, 16], [16 - tier, 16], [21, 13], [24, 9]], m); }
       if (type === 'Sceptre') { p.rect(3, 7, 16, 2, '#e0b04a'); p.ell(23, 8, 4, 4, '#e8b23c'); p.ell(23, 8, 2.2, 2.2, m); for (const [x, y] of [[23, 2], [23, 14], [29, 8]]) p.rect(x, y, 1, 2, '#ffe9a8', 1); if (tier > 2) p.px('#ffffff', 23, 7, 22, 8); }
+      CLASS_WEAPON[type]?.(p, tier, m, wood);
       return p.done();
     });
   },
@@ -203,7 +205,7 @@ const Art = {
   },
   icon(slot, tier, col) {
     return this.get(['i', slot, tier, col].join(), () => {
-      if (['Sword', 'Bow', 'Staff', 'Daggers', 'Scythe', 'Sceptre'].includes(slot)) { const c = mkCanvas(32, 32), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(16, 16); g.rotate(-Math.PI / 4); const w = this.weapon(slot, tier, col), ox = { Bow: 11, Daggers: 11, Sceptre: 15 }[slot] || 16; g.drawImage(w, -ox, -8); return c; }
+      if (['Sword', 'Bow', 'Staff', 'Daggers', 'Scythe', 'Sceptre'].includes(slot) || CLASS_WEAPON[slot]) { const c = mkCanvas(32, 32), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(16, 16); g.rotate(-Math.PI / 4); const w = this.weapon(slot, tier, col), ox = { Bow: 11, Daggers: 11, Sceptre: 15, Wraps: 9, Lute: 14, Boomstick: 13, Broom: 19, Spear: 18 }[slot] || 16; if (slot === 'Wraps') g.scale(2.1, 2.1); g.drawImage(w, -ox, -8); return c; }
       const p = new Painter(32, 32), au = '#e8b23c', gem = ['#ff5a6a', '#5ab0ff', '#7fe0a0', '#c08aff', '#ffd66a'][tier];
       if (slot === 'helm') { p.ell(16, 15, 9, 9, col); p.rect(7, 15, 18, 9, col); p.rect(14, 14, 11, 4, '#1a1020', 1); p.rect(18, 18, 3, 6, '#1a1020', 1); if (tier > 2) { p.poly([[7, 12], [2, 3], [11, 7]], au); p.poly([[25, 12], [30, 3], [21, 7]], au); } }
       if (slot === 'armor') { p.poly([[6, 7], [12, 5], [20, 5], [26, 7], [28, 14], [23, 15], [23, 27], [9, 27], [9, 15], [4, 14]], col); p.rect(9, 20, 14, 2, au); p.poly([[13, 5], [19, 5], [16, 11]], '#2a1a3a', 1); if (tier > 1) p.ell(16, 15, 2.4, 2.4, gem); }
