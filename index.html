@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emberwick</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0b1f26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Emberwick">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="cv" aria-label="Game"></canvas><button id="act" hidden></button><div id="loot"></div><div id="toast" role="status"></div><button id="pause" class="sq" aria-label="Pause"><i></i><i></i></button></div>
+  <div id="pad">
+    <div id="dpad" aria-label="Move"><b class="u"></b><b class="d"></b><b class="l"></b><b class="r"></b><em></em></div>
+    <div id="btns">
+      <button data-b="atk" class="atk" aria-label="Attack"></button><button data-b="jump" class="jump" aria-label="Jump"></button><button data-b="dash" class="dash" aria-label="Dash"></button>
+      <button data-b="s0" class="sk s0" aria-label="Spell 1"></button><button data-b="s1" class="sk s1" aria-label="Spell 2"></button><button data-b="s2" class="sk s2" aria-label="Spell 3"></button><button data-b="pot" class="pot" aria-label="Potion"></button>
+    </div>
+  </div>
+  <div id="ui"><p id="boot">Lighting the lamps...</p></div>
+</div>
+<script src="js/boot.js"></script><script src="js/util.js"></script><script src="js/audio.js"></script><script src="js/data.js"></script><script src="js/art.js"></script><script src="js/world.js"></script><script src="js/art-more.js"></script><script src="js/items.js"></script><script src="js/growth.js"></script><script src="js/combat.js"></script><script src="js/game.js"></script><script src="js/render.js"></script><script src="js/paths.js"></script><script src="js/save.js"></script><script src="js/ui.js"></script><script src="js/ui-more.js"></script><script src="js/main.js"></script>
+</body>
+</html>
