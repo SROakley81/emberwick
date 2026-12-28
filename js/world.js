@@ -77,21 +77,21 @@ function genShaft(r, reg, mode) {
   let y = H - 4, cx = 8, n = 0, floors = 0; const yTop = 9;
   if (!down) { L.start = [6, y]; }
   while (y > yTop + 4) {
-    n++; y -= 3;
+    n++; y -= 3; const under = (n + 1) % 9 === 0 || y <= yTop + 4; // the row below a full floor: the hero needs two clear tiles there, and a way up through the ledge
     if (n % 9 === 0) { // a full floor with a hole you pass through
-      const hx = clamp(cx + r.i(-1, 1), 6, 19); L.fill(3, y, W - 6, 2, SOLID); L.fill(hx, y, 4, 2, E_); L.fill(hx, y, 4, 1, PLAT); floors++; cx = hx;
+      const hx = clamp(cx + r.i(-1, 1), 6, 19); L.fill(3, y, W - 6, 1, SOLID); L.fill(hx, y, 4, 1, PLAT); floors++; cx = hx;
       const side = hx > 13 ? 5 : 22; L.add('lamp', side, y); if (floors === 1) L.add('shrine', side + (side < 12 ? 2 : -2), y); if (floors === 2) L.add('stranger', side + (side < 12 ? 3 : -3), y);
       if (walkers.length) L.add('foe', hx > 13 ? 8 : 18, y, { id: r.pick(walkers) }); if (r.chance(.8)) L.add('foe', hx > 13 ? 22 : 7, y, { id: r.pick(walkers.length ? walkers : flyers) }); continue;
     }
-    const w = r.i(4, 6), nx = clamp(cx + r.pick([-7, -6, -5, 5, 6, 7]), 4, W - 5 - w); cx = nx; const kind = r.weighted([['plat', 5], ['solid', 2], ['crumb', 1.2], ['mover', 1], ['bounce', .5]]);
+    const w = r.i(4, 6), nx = clamp(cx + r.pick([-7, -6, -5, 5, 6, 7]), 4, W - 5 - w); cx = nx; const kind = r.weighted([['plat', 5], ['solid', under ? 0 : 2], ['crumb', 1.2], ['mover', 1], ['bounce', under ? 0 : .5]]);
     if (kind === 'plat') L.fill(nx, y, w, 1, PLAT); if (kind === 'solid') L.fill(nx, y, w, 1, SOLID); if (kind === 'crumb') L.fill(nx, y, w, 1, CRUMB);
     if (kind === 'mover') { L.add('mover', nx > 12 ? nx - 5 : nx, y, { dx: 5 * TS, w: 56 }); }
     if (kind === 'bounce') { L.fill(nx, y, w, 1, SOLID); L.add('bounce', nx + 1, y); }
     if (kind !== 'mover' && kind !== 'crumb') { if (n % 3 === 0 && walkers.length) L.add('foe', nx + 2, y, { id: r.pick(walkers) }); else if (r.chance(.25)) L.add(r.pick(['pot', 'crate']), nx + 1, y); if (r.chance(.3)) L.add('prop', nx + w - 2, y, { id: r.pick(reg.props), back: 1 }); }
     if (n % 4 === 2 && flyers.length) L.add('foe', r.i(8, 21), y - 2, { id: r.pick(flyers) });
-    if (r.chance(.22)) { const side = nx > 14 ? 4 : W - 8; L.fill(side, y - 1, 4, 1, PLAT); L.add('chest', side + 1, y - 1); }
+    if (!under && r.chance(.22)) { const side = nx > 14 ? 4 : W - 8; L.fill(side, y - 1, 4, 1, PLAT); L.add('chest', side + 1, y - 1); }
   }
-  y -= 3; L.fill(3, y, W - 6, 2, SOLID); const hx = clamp(cx, 7, 18); L.fill(hx, y, 5, 2, E_); L.fill(hx, y, 5, 1, PLAT);
+  y -= 3; L.fill(3, y, W - 6, 1, SOLID); const hx = clamp(cx, 7, 18); L.fill(hx, y, 5, 1, PLAT);
   if (down) { L.start = [hx < 14 ? 20 : 6, y]; const e = 22; L.goal = [e, H - 4]; L.add('beacon', e, H - 4); L.roof = true; } else { const e = hx < 14 ? 22 : 6; L.goal = [e, y]; L.add('beacon', e, y); }
   return L;
 }
